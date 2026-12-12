@@ -4,6 +4,8 @@
 
 > Zero external dependencies (Python 3 stdlib only). Read-only by default. Zero file deletion. SHA-256 verified dry-run -> apply -> rollback.
 
+![Demo Preview](docs/preview.png)
+
 ## Quick Start
 
 ```bash
