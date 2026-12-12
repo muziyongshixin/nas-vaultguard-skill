@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAS VaultGuard &amp; Smart Archive Skill — UGREEN AI NAS</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #17223e;
+      --border: #25345c;
+      --text: #e6eefc;
+      --muted: #93a7cc;
+      --accent: #38bdf8;
+      --emerald: #22c55e;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --cyan: #06b6d4;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #162447 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #06b6d4);
+      display: grid; place-items: center; font-weight: 800; color: #05111c; font-size: 18px;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+    }
+    .pill.safe { border-color: rgba(34, 197, 94, 0.45); color: #86efac; background: rgba(34, 197, 94, 0.1); }
+    .pill.info { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; background: rgba(56, 189, 248, 0.1); }
+
+    main { max-width: 1280px; margin: 0 auto; padding: 24px 28px 60px; display: grid; gap: 20px; }
+    .vault-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px;
+      font-size: 13px;
+    }
+    .vault-path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); word-break: break-all; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi .val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .val.green { color: var(--emerald); }
+    .val.amber { color: var(--amber); }
+    .val.cyan { color: var(--accent); }
+    .val.rose { color: var(--rose); }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .card h2 { margin: 0; font-size: 16px; }
+    .card .hint { font-size: 12px; color: var(--muted); }
+
+    .bar-track {
+      height: 18px; width: 100%; border-radius: 999px; overflow: hidden; display: flex;
+      background: #0b1224; border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .bar-seg { height: 100%; transition: width 0.35s ease; }
+    .cat-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .cat-item {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      display: flex; align-items: center; gap: 10px; font-size: 13px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1; min-width: 240px; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0c1326; color: var(--text); font-size: 14px;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+    button {
+      padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #1e2d52; }
+    button:active { transform: translateY(1px); }
+    button.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border-color: transparent; color: #fff; }
+    button.primary:hover { filter: brightness(1.08); }
+    button.success { background: linear-gradient(135deg, #16a34a, #059669); border-color: transparent; color: #fff; }
+    button.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+      background: #0d162c; border: 1px solid var(--border); color: var(--muted);
+    }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(37, 52, 92, 0.65); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .tag {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; margin: 1px 3px 1px 0;
+    }
+    .tag.duplicate { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+    .tag.unorganized { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    .tag.stale { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; }
+    .tag.oversized { background: rgba(6, 182, 212, 0.18); color: #a5f3fc; }
+    .tag.meta { background: rgba(56, 189, 248, 0.12); color: #bae6fd; font-weight: 500; }
+
+    .controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 13px; }
+    .controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .toast {
+      padding: 12px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none;
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.45); color: #bbf7d0; }
+    .toast.err { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.45); color: #fecdd3; }
+    .empty { color: var(--muted); font-size: 13px; padding: 14px 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">VG</div>
+      <div>
+        <h1>NAS VaultGuard &amp; Smart Archive</h1>
+        <p>Local-First AI NAS Skill &bull; UGREEN AI NAS Hackathon (Automate Your Workflow + Bring Memories to Life)</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="pill safe">Read-Only Default</span>
+      <span class="pill safe">Zero Deletion</span>
+      <span class="pill info">SHA-256 Undo Journal</span>
+      <button onclick="refreshScan()">Rescan Vault</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="vault-bar">
+      <div><strong>Sandboxed NAS Vault Root:</strong> <span id="vaultRoot" class="vault-path">Loading...</span></div>
+      <div id="scanTimestamp" class="hint"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Indexed Files</div>
+        <div id="kpiFiles" class="val cyan">-</div>
+        <div id="kpiSize" class="sub">Total footprint</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Duplicate Savings</div>
+        <div id="kpiSavings" class="val green">-</div>
+        <div id="kpiDupes" class="sub">Exact SHA-256 copies</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Unorganized Files</div>
+        <div id="kpiUnorg" class="val amber">-</div>
+        <div class="sub">Downloads, loose root, raw IMG/DSC</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Oversized &amp; Stale</div>
+        <div id="kpiHygiene" class="val rose">-</div>
+        <div id="kpiThresholds" class="sub">Hygiene flags</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Storage Breakdown by Category</h2>
+        <span class="hint">100% local zero-dependency scanner (PNG/JPEG/EXIF/SVG/Markdown/CSV/JSON)</span>
+      </div>
+      <div id="storageBar" class="bar-track"></div>
+      <div id="categoryGrid" class="cat-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Smart Natural-Language NAS Search</h2>
+        <span id="searchIntent" class="hint">Try searching memories, camera models, dates, CSV headers, or hygiene flags</span>
+      </div>
+      <div class="search-row">
+        <input id="searchInput" type="text" placeholder="e.g. photos from 2026 Sony, duplicates, invoices csv, stale, > 500kb..." onkeydown="if(event.key==='Enter') runSearch()" />
+        <button class="primary" onclick="runSearch()">Search</button>
+        <button onclick="clearSearch()">Show All</button>
+      </div>
+      <div class="chips">
+        <span class="chip" onclick="quickSearch('photos from 2026')">photos from 2026</span>
+        <span class="chip" onclick="quickSearch('Sony Kyoto')">Sony Kyoto (EXIF)</span>
+        <span class="chip" onclick="quickSearch('duplicates')">duplicates</span>
+        <span class="chip" onclick="quickSearch('unorganized')">unorganized</span>
+        <span class="chip" onclick="quickSearch('invoices csv')">invoices csv</span>
+        <span class="chip" onclick="quickSearch('stale')">stale</span>
+        <span class="chip" onclick="quickSearch('> 500kb')">size &gt; 500kb</span>
+      </div>
+      <div style="overflow-x:auto; margin-top:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Category</th>
+              <th>Size</th>
+              <th>Date</th>
+              <th>Extracted Metadata</th>
+              <th>Flags / Match</th>
+            </tr>
+          </thead>
+          <tbody id="filesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <h2>Exact Duplicate Groups (SHA-256)</h2>
+          <span class="hint">Never auto-deleted &mdash; safely quarantined for review</span>
+        </div>
+        <div id="dupeContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Hygiene Alerts</h2>
+          <span class="hint">Oversized, stale, and unorganized downloads</span>
+        </div>
+        <div id="hygieneContainer"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Deterministic Dry-Run &rarr; Apply &rarr; Rollback Planner</h2>
+        <span class="hint">Every move is SHA-256 verified and fully reversible via undo journal</span>
+      </div>
+      <div class="controls">
+        <label><input type="checkbox" id="optQuarantine" checked /> Quarantine duplicate copies</label>
+        <label><input type="checkbox" id="optUnorg" checked /> Organize unorganized downloads &amp; raw photos (YYYY/MM)</label>
+        <label><input type="checkbox" id="optAll" /> Organize all non-Archive files</label>
+        <button class="primary" onclick="previewPlan()">1. Preview Dry-Run Plan</button>
+        <button id="applyBtn" class="success" onclick="applyCurrentPlan()" disabled>2. Apply Safe Moves</button>
+      </div>
+      <div id="planContainer"><div class="empty">Click <strong>Preview Dry-Run Plan</strong> to inspect exact file moves before touching disk.</div></div>
+
+      <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:14px;">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 style="font-size:14px;">Undo Journals (Instant Rollback)</h2>
+          <span class="hint">Stored in <code>.vaultguard_journal/</code> inside the sandboxed root</span>
+        </div>
+        <div id="journalsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CAT_COLORS = {
+      photos: '#38bdf8', videos: '#a78bfa', documents: '#22c55e', spreadsheets: '#f59e0b',
+      data: '#06b6d4', code: '#ec4899', archives: '#fb7185', audio: '#818cf8', other: '#64748b'
+    };
+
+    let lastScan = null;
+    let currentPlan = null;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + (ok ? 'ok' : 'err');
+      setTimeout(() => { el.className = 'toast'; }, 6000);
+    }
+
+    async function refreshScan() {
+      const res = await fetch('/api/scan');
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || 'Scan failed', false); return; }
+      lastScan = data;
+      renderScan(data);
+    }
+
+    function renderScan(data) {
+      const s = data.summary;
+      document.getElementById('vaultRoot').textContent = data.root;
+      document.getElementById('scanTimestamp').textContent = 'Scanned: ' + new Date(data.scanned_at).toLocaleString();
+      document.getElementById('kpiFiles').textContent = s.total_files;
+      document.getElementById('kpiSize').textContent = s.total_human + ' total';
+      document.getElementById('kpiSavings').textContent = s.recoverable_human;
+      document.getElementById('kpiDupes').textContent = `${s.duplicate_groups} groups (${s.duplicate_copies} extra copies)`;
+      document.getElementById('kpiUnorg').textContent = s.unorganized_count;
+      document.getElementById('kpiHygiene').textContent = `${s.oversized_count} / ${s.stale_count}`;
+      document.getElementById('kpiThresholds').textContent = `Oversized (>= ${data.thresholds.oversized_mb} MB) / Stale (>= ${data.thresholds.stale_days}d)`;
+
+      // Storage bar & categories
+      const bar = document.getElementById('storageBar');
+      const grid = document.getElementById('categoryGrid');
+      bar.innerHTML = data.categories.map(c =>
+        `<div class="bar-seg" style="width:${Math.max(c.percent, 1.5)}%; background:${CAT_COLORS[c.category] || '#64748b'}" title="${esc(c.category)}: ${esc(c.human)} (${c.percent}%)"></div>`
+      ).join('');
+      grid.innerHTML = data.categories.map(c =>
+        `<div class="cat-item"><span class="dot" style="background:${CAT_COLORS[c.category] || '#64748b'}"></span><div><strong>${esc(c.category)}</strong><div class="hint">${c.count} files &bull; ${esc(c.human)} (${c.percent}%)</div></div></div>`
+      ).join('');
+
+      renderFiles(data.files);
+      renderDuplicates(data.duplicate_groups);
+      renderHygiene(data.hygiene);
+      renderJournals(data.journals || []);
+    }
+
+    function renderMetadataBadges(meta) {
+      if (!meta || !Object.keys(meta).length) return '<span class="hint">&mdash;</span>';
+      const bits = [];
+      if (meta.dimensions) bits.push(`<span class="tag meta">${esc(meta.format || '')} ${esc(meta.dimensions)}</span>`);
+      if (meta.camera_make || meta.camera_model) bits.push(`<span class="tag meta">${esc((meta.camera_make || '') + ' ' + (meta.camera_model || '')).trim()}</span>`);
+      if (meta.exif_datetime) bits.push(`<span class="tag meta">EXIF ${esc(meta.exif_datetime)}</span>`);
+      if (meta.title) bits.push(`<span class="tag meta">${esc(meta.title.slice(0, 48))}</span>`);
+      if (meta.headers && meta.headers.length) bits.push(`<span class="tag meta">CSV: ${esc(meta.headers.slice(0, 4).join(', '))} (${meta.rows} rows)</span>`);
+      if (meta.top_keys && meta.top_keys.length) bits.push(`<span class="tag meta">Keys: ${esc(meta.top_keys.slice(0, 4).join(', '))}</span>`);
+      return bits.join(' ') || `<span class="hint">${esc(meta.snippet || meta.format || '')}</span>`;
+    }
+
+    function renderFiles(files) {
+      const tbody = document.getElementById('filesTable');
+      if (!files.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">No matching files found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = files.map(f => `
+        <tr>
+          <td class="mono">${esc(f.rel_path)}</td>
+          <td>${esc(f.category)}</td>
+          <td>${esc(f.size_human)}</td>
+          <td class="mono">${esc(f.year_month)}</td>
+          <td>${renderMetadataBadges(f.metadata)}</td>
+          <td>
+            ${(f.flags || []).map(fl => `<span class="tag ${esc(fl)}">${esc(fl)}</span>`).join('')}
+            ${(f.match_reasons || []).map(r => `<span class="tag meta">${esc(r)}</span>`).join('')}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDuplicates(groups) {
+      const el = document.getElementById('dupeContainer');
+      if (!groups.length) { el.innerHTML = '<div class="empty">No exact duplicates detected.</div>'; return; }
+      el.innerHTML = groups.map(g => `
+        <div style="background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <span class="mono" style="color:var(--accent)">SHA256: ${esc(g.sha256.slice(0, 14))}...</span>
+            <strong style="color:var(--emerald)">Recoverable: ${esc(g.recoverable_human)}</strong>
+          </div>
+          <div style="font-size:12px;"><strong>Keep:</strong> <span class="mono">${esc(g.keep)}</span></div>
+          <div style="font-size:12px; margin-top:4px; color:#fda4af;"><strong>Duplicate copies:</strong> ${g.duplicates.map(d => `<div class="mono">&bull; ${esc(d)}</div>`).join('')}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderHygiene(hygiene) {
+      const el = document.getElementById('hygieneContainer');
+      const rows = [];
+      for (const o of hygiene.oversized) rows.push(`<div><span class="tag oversized">oversized</span> <span class="mono">${esc(o.rel_path)}</span> (${esc(o.size_human)})</div>`);
+      for (const st of hygiene.stale) rows.push(`<div><span class="tag stale">stale</span> <span class="mono">${esc(st.rel_path)}</span> (modified ${esc(st.modified_iso.slice(0,10))})</div>`);
+      for (const u of hygiene.unorganized.slice(0, 8)) rows.push(`<div><span class="tag unorganized">unorganized</span> <span class="mono">${esc(u.rel_path)}</span> &mdash; <span class="hint">${esc(u.reason)}</span></div>`);
+      el.innerHTML = rows.length ? `<div style="display:grid; gap:7px; font-size:12px;">${rows.join('')}</div>` : '<div class="empty">Vault hygiene looks spotless!</div>';
+    }
+
+    function renderJournals(journals) {
+      const el = document.getElementById('journalsContainer');
+      if (!journals.length) { el.innerHTML = '<div class="empty">No applied plans yet.</div>'; return; }
+      el.innerHTML = `<table><thead><tr><th>Plan ID</th><th>Status</th><th>Moves</th><th>Applied At</th><th>Action</th></tr></thead><tbody>` +
+        journals.map(j => `
+          <tr>
+            <td class="mono">${esc(j.plan_id)}</td>
+            <td><span class="tag ${j.status === 'applied' ? 'unorganized' : 'meta'}">${esc(j.status)}</span></td>
+            <td>${j.move_count}</td>
+            <td class="mono">${esc((j.applied_at || '').slice(0, 19).replace('T', ' '))}</td>
+            <td>${j.status === 'applied' ? `<button class="warn" onclick="rollbackPlan('${esc(j.plan_id)}')">Rollback</button>` : '<span class="hint">Restored</span>'}</td>
+          </tr>
+        `).join('') + '</tbody></table>';
+    }
+
+    async function runSearch() {
+      const q = document.getElementById('searchInput').value.trim();
+      if (!q) { clearSearch(); return; }
+      const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+      const data = await res.json();
+      document.getElementById('searchIntent').textContent = `Found ${data.count} matches for "${data.query}"`;
+      renderFiles(data.results);
+    }
+
+    function quickSearch(q) {
+      document.getElementById('searchInput').value = q;
+      runSearch();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchIntent').textContent = 'Showing all indexed files';
+      if (lastScan) renderFiles(lastScan.files);
+    }
+
+    async function previewPlan() {
+      const body = {
+        quarantine_duplicates: document.getElementById('optQuarantine').checked,
+        organize_unorganized: document.getElementById('optUnorg').checked,
+        organize_all_by_category: document.getElementById('optAll').checked,
+      };
+      const res = await fetch('/api/plan', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      const plan = await res.json();
+      if (!res.ok) { showToast(plan.error || 'Plan failed', false); return; }
+      currentPlan = plan;
+      document.getElementById('applyBtn').disabled = plan.operations.length === 0;
+      const el = document.getElementById('planContainer');
+      if (!plan.operations.length) {
+        el.innerHTML = '<div class="empty">Nothing to reorganize — your vault is already clean!</div>';
+        return;
+      }
+      el.innerHTML = `
+        <div style="margin-bottom:10px; font-size:13px;">
+          <strong>Dry-Run Plan <span class="mono">${esc(plan.plan_id)}</span>:</strong>
+          ${plan.summary.total_moves} safe move(s), ${esc(plan.summary.bytes_reorganized_human)} total,
+          ${plan.summary.duplicates_quarantined} duplicate(s) quarantined, <strong>0 files deleted</strong>.
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Source Path</th><th>Target Path</th><th>Reason</th></tr></thead>
+            <tbody>
+              ${plan.operations.map(op => `
+                <tr>
+                  <td class="mono">${esc(op.src)}</td>
+                  <td class="mono" style="color:var(--emerald)">${esc(op.dst)}</td>
+                  <td class="hint">${esc(op.reason)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function applyCurrentPlan() {
+      if (!currentPlan) return;
+      const res = await fetch('/api/apply', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ plan: currentPlan })
+      });
+      const out = await res.json();
+      if (!res.ok) { showToast(out.error || 'Apply failed', false); return; }
+      showToast(`Applied ${out.applied_moves} safe moves (${out.plan_id}). Full undo journal saved.`);
+      currentPlan = null;
+      document.getElementById('applyBtn').disabled = true;
+      document.getElementById('planContainer').innerHTML = '<div class="empty">Plan applied! Use Rollback below to restore exact original layout anytime.</div>';
+      await refreshScan();
+    }
+
+    async function rollbackPlan(planId) {
+      const res = await fetch('/api/rollback', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ plan_id: planId })
+      });
+      const out = await res.json();
+      if (!res.ok) { showToast(out.error || 'Rollback failed', false); return; }
+      showToast(`Rolled back ${out.restored_moves} moves (${out.plan_id}). Exact byte-for-byte tree restored.`);
+      await refreshScan();
+    }
+
+    refreshScan();
+  </script>
+</body>
+</html>

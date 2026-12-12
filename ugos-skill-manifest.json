@@ -1,0 +1,100 @@
+{
+  "schema_version": "ugos-ai-skill/v1",
+  "id": "ugreen.nas.vaultguard-smart-archive",
+  "name": "NAS VaultGuard & Smart Archive",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "tracks": [
+    "Automate Your Workflow",
+    "Bring Memories to Life"
+  ],
+  "runtime": {
+    "language": "python3",
+    "min_version": "3.9",
+    "external_dependencies": [],
+    "entrypoint": "src/nas_skill.py",
+    "dashboard_server": "src/server.py",
+    "default_url": "http://127.0.0.1:8788"
+  },
+  "permissions": {
+    "network_egress": "none",
+    "filesystem_scope": "sandboxed_vault_root_only",
+    "default_mode": "read_only",
+    "destructive_delete": false,
+    "symlink_follow": false,
+    "undo_journal": ".vaultguard_journal/"
+  },
+  "tools": [
+    {
+      "name": "vaultguard_scan",
+      "read_only": true,
+      "description": "Scan a local NAS directory tree (read-only), compute SHA-256 digests, detect exact duplicate waste, extract pure-Python metadata (PNG/JPEG+EXIF/SVG/Markdown/JSON/CSV), and flag oversized, stale, or unorganized downloads.",
+      "input_schema": {
+        "type": "object",
+        "required": ["root"],
+        "properties": {
+          "root": { "type": "string", "description": "Sandboxed NAS vault root path" },
+          "oversized_mb": { "type": "number", "default": 10.0 },
+          "stale_days": { "type": "integer", "default": 180 }
+        }
+      }
+    },
+    {
+      "name": "vaultguard_search",
+      "read_only": true,
+      "description": "Search indexed NAS files with natural-language queries across filenames, EXIF camera/date metadata, document snippets, CSV headers, categories, size filters, and hygiene flags.",
+      "input_schema": {
+        "type": "object",
+        "required": ["root", "query"],
+        "properties": {
+          "root": { "type": "string" },
+          "query": { "type": "string" },
+          "limit": { "type": "integer", "default": 50 }
+        }
+      }
+    },
+    {
+      "name": "vaultguard_plan",
+      "read_only": true,
+      "description": "Build a deterministic dry-run move plan organizing unorganized downloads and photos into chronological archives and quarantining exact duplicate copies without deleting any files.",
+      "input_schema": {
+        "type": "object",
+        "required": ["root"],
+        "properties": {
+          "root": { "type": "string" },
+          "quarantine_duplicates": { "type": "boolean", "default": true },
+          "organize_unorganized": { "type": "boolean", "default": true },
+          "organize_all_by_category": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    {
+      "name": "vaultguard_apply",
+      "read_only": false,
+      "requires_confirmation": true,
+      "description": "Apply a dry-run move plan inside the sandboxed root after verifying source SHA-256 digests and persisting a complete undo journal.",
+      "input_schema": {
+        "type": "object",
+        "required": ["root", "plan"],
+        "properties": {
+          "root": { "type": "string" },
+          "plan": { "type": "object" }
+        }
+      }
+    },
+    {
+      "name": "vaultguard_rollback",
+      "read_only": false,
+      "requires_confirmation": true,
+      "description": "Restore all file moves from a previously applied plan_id back to their exact original locations after verifying destination SHA-256 digests.",
+      "input_schema": {
+        "type": "object",
+        "required": ["root", "plan_id"],
+        "properties": {
+          "root": { "type": "string" },
+          "plan_id": { "type": "string", "pattern": "^plan_[a-f0-9]{16}$" }
+        }
+      }
+    }
+  ]
+}
